@@ -1,22 +1,43 @@
 # doxn
 
-App desktop em Tauri 2, TypeScript e CSS. Cole um link do YouTube, escolha um limite de qualidade se quiser e clique em **Baixar**. O padrão, **Maior disponível**, não impõe limite de resolução. O vídeo é salvo em MP4 na pasta Downloads do sistema. A barra de atividade indica que o download ou a preparação do arquivo está em andamento.
+App desktop em Tauri 2, TypeScript e CSS. Cole um link do YouTube e clique na seta para baixar em MP4 na pasta Downloads. O padrão, **Maior disponível**, não impõe limite de resolução. O modo Áudio oferece M4A e MP3; Personalizado também permite vídeo MKV.
+
+A lista acompanha uma transferência por vez. Porcentagem, velocidade e ETA referem-se à faixa que o yt-dlp está baixando e só aparecem quando informados. Pausar mantém os arquivos parciais; Retomar tenta continuar do mesmo ponto, mas a origem pode exigir reinício. Cancelar ou fechar a janela encerra a operação e descarta os temporários dessa transferência. O histórico de conclusões e a qualidade padrão ficam no perfil local do aplicativo.
 
 ## Executar
 
 Use Node.js 22.12+ e instale os [pré-requisitos do Tauri para seu sistema](https://v2.tauri.app/start/prerequisites/), incluindo Rust e, no Linux, WebKitGTK 4.1. Para baixar, o app precisa encontrar `yt-dlp` atualizado e `ffmpeg` no `PATH`. Para suporte completo do YouTube, siga também as orientações do [yt-dlp sobre JavaScript](https://github.com/yt-dlp/yt-dlp/wiki/EJS).
+
+No Ubuntu/Debian, instale os pacotes nativos necessários com:
+
+```sh
+sudo apt update
+sudo apt install build-essential curl wget file libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf libwebkit2gtk-4.1-dev
+```
 
 ```sh
 npm ci
 npm run tauri dev
 ```
 
-`npm run dev` abre apenas a prévia web. `npm run build` valida o TypeScript e compila a interface. Para gerar o pacote nativo, execute `npm run tauri build` no sistema de destino; as ferramentas de download não são incluídas no pacote.
+Para manter yt-dlp atualizado sem substituir o pacote do sistema, o app reconhece a instalação isolada abaixo. O Linux também reconhece Deno em `~/.deno/bin/deno` e o usa automaticamente para os desafios JavaScript do YouTube:
+
+```sh
+python3 -m venv "$HOME/.local/share/doxn/yt-dlp-venv"
+"$HOME/.local/share/doxn/yt-dlp-venv/bin/pip" install --upgrade yt-dlp
+```
+
+O app habilita os componentes EJS oficiais do yt-dlp via GitHub. Se preferir caminhos diferentes, configure `DOXN_YT_DLP` e `DOXN_DENO`. Reinicie o app depois de instalar ou atualizar as ferramentas.
+
+`npm run dev` abre apenas a prévia web. `npm run build` valida o TypeScript e compila a interface. `cargo test --manifest-path src-tauri/Cargo.toml` executa os testes Rust. `npm run tauri build` gera o pacote nativo; no Linux há DEB, RPM, AppImage e tar.gz para Pacman. O workflow de release constrói DEB/AppImage no Linux e MSI/NSIS no Windows e publica os artefatos no GitHub Releases. As ferramentas de download não são incluídas nos pacotes.
 
 ## Estrutura e plano
+
+O plano detalhado, dividido em histórias e tasks, está em [`userstories/`](userstories/README.md).
 
 - `index.html` e `src/ui/`: tela, estilos e chamada ao comando desktop.
 - `src-tauri/src/downloads.rs`: qualidade, execução do yt-dlp, destino e retorno para a interface.
 - `src-tauri/src/providers/youtube.rs`: reconhecimento e normalização de links de vídeo, Shorts e lives do YouTube.
-- Próxima validação: testar um download completo em Windows e Linux, tanto na maior qualidade quanto com limite; verificar resolução, áudio e destino do arquivo.
+- Validação Linux: `npm run tauri build` gerou DEB, RPM, AppImage e tar.gz Pacman. Testes Rust cobrem URLs YouTube, seletores de qualidade e tradução de erros. Ainda falta validar instalação e download real com link próprio/autorizado.
+- Validação Windows e download de ponta a ponta (Windows/Linux): pendentes. Não considerar o MVP multiplataforma concluído até esses testes.
 - Próximas plataformas: adicionar TikTok, Twitter/X e Reddit em módulos próprios dentro de `providers/`, um por vez. Quando entrar o segundo, centralizar a seleção de provedor em `providers/mod.rs`, mantendo o comando e a tela comuns.

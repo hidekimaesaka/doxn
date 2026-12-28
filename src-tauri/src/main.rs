@@ -2,10 +2,21 @@
 
 mod downloads;
 mod providers;
+mod transfer;
+use tauri::Manager;
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![downloads::download])
+        .manage(transfer::Session::default())
+        .on_window_event(|window, event| {
+            if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
+                window.state::<transfer::Session>().cancel_on_exit();
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            downloads::download,
+            transfer::control
+        ])
         .run(tauri::generate_context!())
         .expect("Não foi possível iniciar o doxn");
 }

@@ -1,37 +1,185 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>doxn</title>
   </head>
   <body>
-    <main>
-      <header>doxn<span>.</span></header>
-      <form>
-        <p class="eyebrow">01 / YOUTUBE</p>
-        <h1>Baixar vídeo</h1>
-        <label for="url">Link do vídeo</label>
-        <div class="entry">
-          <input type="url" id="url" placeholder="Cole o link do YouTube" required autocomplete="off">
-          <button type="submit">Baixar ↓</button>
+    <header class="titlebar">
+      <strong>doxn</strong>
+      <div class="window-actions">
+        <button data-window="minimize" aria-label="Minimizar">−</button
+        ><button
+          data-window="toggleMaximize"
+          aria-label="Maximizar ou restaurar"
+        >
+          □</button
+        ><button data-window="close" aria-label="Fechar">×</button>
+      </div>
+    </header>
+    <div class="shell">
+      <nav aria-label="Navegação">
+        <button data-page="downloads" aria-current="page">
+          <svg><use href="#arrow" /></svg>Downloads</button
+        ><button data-page="history">
+          <svg><use href="#clock" /></svg>Histórico</button
+        ><button data-page="settings">
+          <svg><use href="#sliders" /></svg>Configurações
+        </button>
+      </nav>
+      <main>
+        <section id="downloads" class="page">
+          <div class="deck">
+            <form id="composer">
+              <h1><img src="/assets/doxn.png" alt="doxn" /></h1>
+              <div class="entry">
+                <label for="url"
+                  ><svg><use href="#link" /></svg></label
+                ><input
+                  id="url"
+                  type="url"
+                  required
+                  aria-label="URL do vídeo do YouTube"
+                  placeholder="Cole a URL do YouTube"
+                  spellcheck="false"
+                /><button id="submit" aria-label="Baixar" title="Baixar">
+                  <svg><use href="#arrow" /></svg>
+                </button>
+              </div>
+              <fieldset id="options">
+                <legend class="sr">Opções de download</legend>
+                <div class="modes">
+                  <label
+                    ><input
+                      type="radio"
+                      name="mode"
+                      value="video"
+                      checked
+                    />Vídeo</label
+                  ><label
+                    ><input
+                      type="radio"
+                      name="mode"
+                      value="audio"
+                    />Áudio</label
+                  ><label
+                    ><input
+                      type="radio"
+                      name="mode"
+                      value="custom"
+                    />Personalizado</label
+                  >
+                </div>
+                <div class="specs">
+                  <label
+                    >Qualidade
+                    <select id="quality">
+                      <option value="best">Maior disponível</option>
+                      <option value="2160">Até 2160p</option>
+                      <option value="1440">Até 1440p</option>
+                      <option value="1080">Até 1080p</option>
+                      <option value="720">Até 720p</option>
+                      <option value="480">Até 480p</option>
+                      <option value="360">Até 360p</option>
+                    </select></label
+                  ><label
+                    >Formato
+                    <select id="format" aria-label="Formato"></select
+                  ></label>
+                </div>
+              </fieldset>
+            </form>
+            <aside class="mascot" aria-label="Mascote do doxn">
+              <img
+                id="cat"
+                alt="Gata em pontilhismo"
+                src="/assets/dancing-cat-still.png"
+              />
+            </aside>
+          </div>
+          <section class="queue">
+            <header>
+              <h2>Downloads</h2>
+              <span id="count">0</span>
+            </header>
+            <div class="scroll" id="rows">
+              <p class="empty">Nenhum download nesta sessão.</p>
+            </div>
+          </section>
+        </section>
+        <section id="history" class="page secondary" hidden>
+          <h2>Histórico</h2>
+          <div class="scroll" id="records"></div>
+        </section>
+        <section id="settings" class="page secondary" hidden>
+          <h2>Configurações</h2>
+          <label class="setting"
+            >Qualidade padrão
+            <select id="default-quality"></select
+          ></label>
+          <p>Destino: pasta Downloads do sistema.</p>
+        </section>
+      </main>
+    </div>
+    <footer>
+      <span class="status-icon" aria-hidden="true">✓</span
+      ><span id="status" role="status">Pronto</span
+      ><span class="version">v0.1.0</span>
+    </footer>
+    <template id="row"
+      ><article class="row">
+        <div class="thumb"><span></span><img hidden alt="" /></div>
+        <div class="file">
+          <strong class="name"></strong>
+          <div class="meta"></div>
+          <progress
+            hidden
+            max="100"
+            aria-label="Progresso da faixa atual"
+          ></progress>
+          <details hidden>
+            <summary>Detalhes técnicos</summary>
+            <pre></pre>
+          </details>
         </div>
-        <div class="options">
-          <label for="quality">Qualidade</label>
-          <select id="quality">
-            <option value="best" selected>Maior disponível</option>
-            <option value="2160">Até 2160p</option>
-            <option value="1440">Até 1440p</option>
-            <option value="1080">Até 1080p</option>
-            <option value="720">Até 720p</option>
-            <option value="480">Até 480p</option>
-            <option value="360">Até 360p</option>
-          </select>
+        <div class="numbers">
+          <span class="state"></span><span class="metrics"></span>
         </div>
-        <progress aria-label="Download em andamento" hidden></progress>
-        <p role="status">MP4 · Pasta Downloads</p>
-      </form>
-    </main>
+        <div class="actions">
+          <button class="pause" hidden></button
+          ><button class="cancel" hidden aria-label="Cancelar" title="Cancelar">
+            ×</button
+          ><button
+            class="remove"
+            hidden
+            aria-label="Remover da lista"
+            title="Remover da lista"
+          >
+            ×
+          </button>
+        </div>
+      </article></template
+    >
+    <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M12 2v13m-5-5 5 5 5-5M3 21h18" />
+      </symbol>
+      <symbol id="clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 6v6l4 3" />
+      </symbol>
+      <symbol id="sliders" viewBox="0 0 24 24">
+        <path
+          d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h4m4 0h10M8 3v6m7 0v6m-7 0v6"
+        />
+      </symbol>
+      <symbol id="link" viewBox="0 0 24 24">
+        <path
+          d="m9 15 6-6m-4 7-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 5-1m0 10a4 4 0 0 0 5-1l4-4a4 4 0 0 0-6-6l-2 2"
+        />
+      </symbol>
+    </svg>
     <script type="module" src="/src/ui/main.ts"></script>
   </body>
 </html>
