@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>doxn</title>
+  </head>
+  <body>
+    <main>
+      <header>doxn<span>.</span></header>
+      <form>
+        <p class="eyebrow">01 / YOUTUBE</p>
+        <h1>Baixar vídeo</h1>
+        <label for="url">Link do vídeo</label>
+        <div class="entry">
+          <input type="url" id="url" placeholder="Cole o link do YouTube" required autocomplete="off">
+          <button type="submit">Baixar ↓</button>
+        </div>
+        <div class="options">
+          <label for="quality">Qualidade</label>
+          <select id="quality">
+            <option value="best" selected>Maior disponível</option>
+            <option value="2160">Até 2160p</option>
+            <option value="1440">Até 1440p</option>
+            <option value="1080">Até 1080p</option>
+            <option value="720">Até 720p</option>
+            <option value="480">Até 480p</option>
+            <option value="360">Até 360p</option>
+          </select>
+        </div>
+        <progress aria-label="Download em andamento" hidden></progress>
+        <p role="status">MP4 · Pasta Downloads</p>
+      </form>
+    </main>
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>
