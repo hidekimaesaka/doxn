@@ -1,4 +1,4 @@
-# doxn
+# Katch
 
 App desktop em Tauri 2, TypeScript e CSS. Cole um link do YouTube e clique na seta para baixar em MP4 na pasta Downloads. O padrão, **Maior disponível**, não impõe limite de resolução. O modo Áudio oferece M4A e MP3; Personalizado também permite vídeo MKV.
 
@@ -23,11 +23,11 @@ npm run tauri dev
 Para manter yt-dlp atualizado sem substituir o pacote do sistema, o app reconhece a instalação isolada abaixo. O Linux também reconhece Deno em `~/.deno/bin/deno` e o usa automaticamente para os desafios JavaScript do YouTube:
 
 ```sh
-python3 -m venv "$HOME/.local/share/doxn/yt-dlp-venv"
-"$HOME/.local/share/doxn/yt-dlp-venv/bin/pip" install --upgrade yt-dlp
+python3 -m venv "$HOME/.local/share/katch/yt-dlp-venv"
+"$HOME/.local/share/katch/yt-dlp-venv/bin/pip" install --upgrade yt-dlp
 ```
 
-O app habilita os componentes EJS oficiais do yt-dlp via GitHub. Se preferir caminhos diferentes, configure `DOXN_YT_DLP` e `DOXN_DENO`. Reinicie o app depois de instalar ou atualizar as ferramentas.
+O app habilita os componentes EJS oficiais do yt-dlp via GitHub. Se preferir caminhos diferentes, configure `KATCH_YT_DLP` e `KATCH_DENO` (os nomes antigos `DOXN_YT_DLP` e `DOXN_DENO` continuam aceitos). Reinicie o app depois de instalar ou atualizar as ferramentas.
 
 `npm run dev` abre apenas a prévia web. `npm run build` valida o TypeScript e compila a interface. `cargo test --manifest-path src-tauri/Cargo.toml` executa os testes Rust. `npm run tauri build` gera o pacote nativo; no Linux há DEB, RPM, AppImage e tar.gz para Pacman. O workflow de release constrói DEB/AppImage no Linux e MSI/NSIS no Windows e publica os artefatos no GitHub Releases. As ferramentas de download não são incluídas nos pacotes.
 

@@ -1,7 +1,7 @@
 # T05 — Gerar e validar pacotes para Windows e Linux
 
 **Status:** IN_PROGRESS
-**História:** Como usuário, quero instalar e abrir o doxn sem usar o servidor de desenvolvimento.
+**História:** Como usuário, quero instalar e abrir o Katch sem usar o servidor de desenvolvimento.
 **Dependências:** T01, T02, T03 e T04.
 **Referências:** escopo em `../README.md`; `../../README.md`.
 

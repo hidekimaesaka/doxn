@@ -98,7 +98,7 @@ pub fn run(
     let _lease = Lease(session);
     std::fs::create_dir_all(folder).map_err(|e| format!("Pasta Downloads: {e}"))?;
     let temp = tempfile::Builder::new()
-        .prefix(".doxn-")
+        .prefix(".katch-")
         .tempdir_in(folder)
         .map_err(|e| format!("Não foi possível preparar o download: {e}"))?;
     let emit = |line: String| {

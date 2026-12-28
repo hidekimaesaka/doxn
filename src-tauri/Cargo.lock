@@ -612,16 +612,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "doxn"
-version = "0.1.0"
-dependencies = [
- "tauri",
- "tauri-build",
- "tempfile",
- "url",
-]
-
-[[package]]
 name = "dpi"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1513,6 +1503,16 @@ checksum = "72c22d99362c7aac7d77efab6b49c2181674b165d7e6e7c755b3432ded64bf51"
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "katch"
+version = "0.1.1"
+dependencies = [
+ "tauri",
+ "tauri-build",
+ "tempfile",
+ "url",
 ]
 
 [[package]]

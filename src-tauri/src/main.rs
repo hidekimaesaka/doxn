@@ -18,5 +18,5 @@ fn main() {
             transfer::control
         ])
         .run(tauri::generate_context!())
-        .expect("Não foi possível iniciar o doxn");
+        .expect("Não foi possível iniciar o Katch");
 }

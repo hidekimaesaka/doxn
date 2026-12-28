@@ -36,11 +36,11 @@ function count() {
 }
 const pref = el<HTMLSelectElement>("default-quality");
 pref.replaceChildren(...Array.from(quality.options, (o) => o.cloneNode(true)));
-const saved = localStorage.getItem("doxn.quality");
+const saved = localStorage.getItem("katch.quality") ?? localStorage.getItem("doxn.quality");
 if (Array.from(pref.options).some((o) => o.value === saved))
   pref.value = quality.value = saved!;
 pref.onchange = () => {
-  localStorage.setItem("doxn.quality", pref.value);
+  localStorage.setItem("katch.quality", pref.value);
   if (!current) quality.value = pref.value;
 };
 function mode() {
@@ -65,7 +65,7 @@ mode();
 function history(): string[] {
   try {
     const entries: unknown = JSON.parse(
-      localStorage.getItem("doxn.history") || "[]",
+      localStorage.getItem("katch.history") ?? localStorage.getItem("doxn.history") ?? "[]",
     );
     return Array.isArray(entries)
       ? entries.filter((s) => typeof s === "string")
@@ -126,7 +126,7 @@ form.onsubmit = async (event) => {
   event.preventDefault();
   if (current || !form.reportValidity()) return;
   if (!isTauri()) {
-    status.textContent = "Abra o doxn desktop para baixar.";
+    status.textContent = "Abra o Katch desktop para baixar.";
     return;
   }
   const row = new DownloadRow(url.value.trim(), format.value, control, count);
@@ -166,7 +166,7 @@ form.onsubmit = async (event) => {
     stage(row, "done");
     try {
       localStorage.setItem(
-        "doxn.history",
+        "katch.history",
         JSON.stringify([row.title, ...history()].slice(0, 100)),
       );
     } catch {

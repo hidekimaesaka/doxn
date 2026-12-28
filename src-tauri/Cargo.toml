@@ -1,6 +1,6 @@
 [package]
-name = "doxn"
-version = "0.1.0"
+name = "katch"
+version = "0.1.1"
 edition = "2021"
 
 [build-dependencies]

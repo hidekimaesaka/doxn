@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "doxn",
-  "version": "0.1.0",
-  "identifier": "app.doxn.desktop",
+  "productName": "katch",
+  "version": "0.1.1",
+  "identifier": "app.katch.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "doxn",
+        "title": "katch",
         "width": 1280,
         "height": 720,
       "minWidth": 820,

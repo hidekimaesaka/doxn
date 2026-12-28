@@ -1,7 +1,7 @@
 # T01 — Validar a base desktop
 
 **Status:** BLOCKED
-**História:** Como usuário, quero abrir o doxn no Windows e no Linux.
+**História:** Como usuário, quero abrir o Katch no Windows e no Linux.
 **Dependências:** nenhuma.
 **Referências:** escopo e evidência inicial em `../README.md`; instruções em `../../README.md`.
 

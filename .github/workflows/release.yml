@@ -1,4 +1,4 @@
-name: Build desktop releases
+name: Build Katch desktop releases
 
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
       - run: npm run tauri build
       - uses: actions/upload-artifact@v4
         with:
-          name: doxn-${{ matrix.platform }}
+          name: katch-${{ matrix.platform }}
           if-no-files-found: error
           path: |
             src-tauri/target/release/bundle/deb/*.deb
@@ -57,6 +57,6 @@ jobs:
           find release-assets -type f \( -name '*.deb' -o -name '*.AppImage' -o -name '*.msi' -o -name '*.exe' \) -exec cp {} release-upload/ \;
       - uses: softprops/action-gh-release@v2
         with:
-          name: doxn ${{ github.ref_name }}
+          name: Katch ${{ github.ref_name }}
           generate_release_notes: true
           files: release-upload/*

@@ -6,24 +6,28 @@ fn local_tool_path(tool: &str) -> Option<PathBuf> {
         .or_else(|| std::env::var_os("USERPROFILE"))
         .map(PathBuf::from)?;
     let candidates = match tool {
-        "yt-dlp" => [
+        "yt-dlp" => vec![
+            home.join(".local/share/katch/yt-dlp-venv/bin/yt-dlp"),
+            home.join("AppData/Local/katch/yt-dlp-venv/Scripts/yt-dlp.exe"),
             home.join(".local/share/doxn/yt-dlp-venv/bin/yt-dlp"),
             home.join("AppData/Local/doxn/yt-dlp-venv/Scripts/yt-dlp.exe"),
         ],
-        "deno" => [home.join(".deno/bin/deno"), home.join(".deno/bin/deno.exe")],
+        "deno" => vec![home.join(".deno/bin/deno"), home.join(".deno/bin/deno.exe")],
         _ => return None,
     };
     candidates.into_iter().find(|path| path.is_file())
 }
 
 fn configured_tool_path(tool: &str) -> Option<PathBuf> {
-    std::env::var_os(if tool == "yt-dlp" {
-        "DOXN_YT_DLP"
+    let (new_name, old_name) = if tool == "yt-dlp" {
+        ("KATCH_YT_DLP", "DOXN_YT_DLP")
     } else {
-        "DOXN_DENO"
-    })
-    .map(PathBuf::from)
-    .or_else(|| local_tool_path(tool))
+        ("KATCH_DENO", "DOXN_DENO")
+    };
+    std::env::var_os(new_name)
+        .or_else(|| std::env::var_os(old_name))
+        .map(PathBuf::from)
+        .or_else(|| local_tool_path(tool))
 }
 
 fn executable(tool: &str) -> std::ffi::OsString {
