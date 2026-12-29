@@ -7,13 +7,13 @@ App desktop em Tauri 2, TypeScript e CSS. Cole um link do YouTube, TikTok ou de 
 > [!IMPORTANT]
 > **O Katch é mantido ativamente e tem atualização automática!**
 >
-> Instale a versão **AppImage no Linux** ou **NSIS no Windows** para receber novas versões automaticamente.
+> Para receber novas versões automaticamente, escolha **AppImage no Linux** ou o instalador **`.exe` (NSIS) no Windows**. O instalador **`.msi` não tem atualização automática**.
 
 [![Baixar para Windows](https://img.shields.io/badge/Baixar-Windows%20%28NSIS%29-0078D4?style=for-the-badge&logo=windows)](https://github.com/hidekimaesaka/katch/releases/latest)
 [![Baixar AppImage](https://img.shields.io/badge/Baixar-Linux%20AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/hidekimaesaka/katch/releases/latest)
 [![Baixar DEB](https://img.shields.io/badge/Baixar-Linux%20DEB-A81D33?style=for-the-badge&logo=debian)](https://github.com/hidekimaesaka/katch/releases/latest)
 
-Os botões levam à última release: escolha o arquivo correspondente ao seu sistema. O instalador `.exe` é a opção Windows com auto-update; o `.deb` é atualizado manualmente. A versão 0.2.0 não possui updater e precisa ser atualizada manualmente para uma versão compatível pela primeira vez.
+Os botões levam à última release: escolha o arquivo correspondente ao seu sistema. No Windows, baixe **`katch_<versão>_x64-setup.exe`**, e não o `.msi`, para ter auto-update. O `.deb` é atualizado manualmente. A versão 0.2.0 não possui updater e precisa ser atualizada manualmente para uma versão compatível pela primeira vez.
 
 ## Como funcionam as atualizações
 
