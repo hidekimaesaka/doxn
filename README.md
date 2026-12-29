@@ -4,7 +4,10 @@
 
 App desktop em Tauri 2, TypeScript e CSS. Cole um link do YouTube, TikTok ou de uma publicação pública do Twitter/X e clique em Baixar para salvar em MP4 na pasta Downloads. O padrão, **Maior disponível**, não impõe limite de resolução. O modo Áudio oferece M4A e MP3; Personalizado também permite vídeo MKV.
 
-O Katch é **mantido ativamente** e conta com **atualização automática** para instalações AppImage no Linux e NSIS no Windows.
+> [!IMPORTANT]
+> **O Katch é mantido ativamente e tem atualização automática!**
+>
+> Instale a versão **AppImage no Linux** ou **NSIS no Windows** para receber novas versões automaticamente.
 
 [![Baixar para Windows](https://img.shields.io/badge/Baixar-Windows%20%28NSIS%29-0078D4?style=for-the-badge&logo=windows)](https://github.com/hidekimaesaka/katch/releases/latest)
 [![Baixar AppImage](https://img.shields.io/badge/Baixar-Linux%20AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/hidekimaesaka/katch/releases/latest)
