@@ -1,8 +1,25 @@
 # Katch
 
+![Tela inicial do Katch, com campo de URL, opções de formato e a Kali](docs/katch-tela-inicial.png)
+
 App desktop em Tauri 2, TypeScript e CSS. Cole um link do YouTube, TikTok ou de uma publicação pública do Twitter/X e clique em Baixar para salvar em MP4 na pasta Downloads. O padrão, **Maior disponível**, não impõe limite de resolução. O modo Áudio oferece M4A e MP3; Personalizado também permite vídeo MKV.
 
-![Katch aberto na área de trabalho, com a Kali na interface e no ícone da barra de tarefas](image.png)
+O Katch é **mantido ativamente** e conta com **atualização automática** para instalações AppImage no Linux e NSIS no Windows.
+
+[![Baixar para Windows](https://img.shields.io/badge/Baixar-Windows%20%28NSIS%29-0078D4?style=for-the-badge&logo=windows)](https://github.com/hidekimaesaka/katch/releases/latest)
+[![Baixar AppImage](https://img.shields.io/badge/Baixar-Linux%20AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/hidekimaesaka/katch/releases/latest)
+[![Baixar DEB](https://img.shields.io/badge/Baixar-Linux%20DEB-A81D33?style=for-the-badge&logo=debian)](https://github.com/hidekimaesaka/katch/releases/latest)
+
+Os botões levam à última release: escolha o arquivo correspondente ao seu sistema. O instalador `.exe` é a opção Windows com auto-update; o `.deb` é atualizado manualmente. A versão 0.2.0 não possui updater e precisa ser atualizada manualmente para uma versão compatível pela primeira vez.
+
+## Como funcionam as atualizações
+
+1. **Publicação:** uma tag de versão inicia o GitHub Actions, que compila os pacotes Linux e Windows, assina os artefatos de atualização e publica a release com o manifesto `latest.json`.
+2. **Verificação:** ao iniciar em uma instalação AppImage ou NSIS compatível, o Katch consulta o manifesto da última release no GitHub e procura uma versão mais recente.
+3. **Segurança e instalação:** o aplicativo aceita URLs de download apenas das releases HTTPS deste repositório. O updater do Tauri verifica a assinatura com a chave pública incorporada e valida a versão assinada antes de instalar. Após a instalação, o aplicativo reinicia.
+4. **Falhas:** se não houver atualização ou se a consulta, o download ou a verificação falhar, o Katch abre a versão já instalada.
+
+As ferramentas incluídas — yt-dlp, FFmpeg, FFprobe e Deno — acompanham as releases do Katch, em vez de serem substituídas separadamente em segundo plano. Um workflow semanal propõe novas versões por pull request; elas chegam aos usuários após revisão e publicação de uma nova release. DEB/RPM e MSI exigem atualização manual. Consulte [a documentação do updater](docs/updater.md) para detalhes e limitações.
 
 No Twitter/X, são aceitos links HTTPS de publicações em `twitter.com`, `x.com` e suas variantes `www` e `mobile`, no formato `/usuario/status/ID`, inclusive links de vídeo específico terminados em `/video/N`. Sem vídeo especificado, se a publicação contiver mais de um, o aplicativo solicita somente a primeira entrada retornada pelo yt-dlp. Apenas publicações públicas acessíveis sem autenticação são suportadas; alterações ou restrições da plataforma podem impedir o download.
 
@@ -32,9 +49,7 @@ Para casos avançados, `KATCH_YT_DLP` e `KATCH_DENO` continuam permitindo substi
 
 `npm run dev` abre apenas a prévia web. `npm run build` valida o TypeScript e compila a interface. `cargo test --manifest-path src-tauri/Cargo.toml` executa os testes Rust. `npm run tauri build` gera o pacote nativo; no Linux há DEB, RPM, AppImage e tar.gz para Pacman. O workflow de release constrói DEB/AppImage no Linux e MSI/NSIS no Windows e publica os artefatos no GitHub Releases.
 
-O workflow semanal propõe atualizações das ferramentas por pull request; após revisão e publicação de uma versão assinada, elas são entregues junto com o Katch. Para permitir a proposta, habilite a criação de pull requests por GitHub Actions nas configurações do repositório. Em AppImage e NSIS, o updater do aplicativo pode instalá-las automaticamente. Pacotes DEB/RPM e MSI continuam dependendo da atualização manual do próprio Katch. Antes de redistribuir, revise as licenças e a disponibilidade do código-fonte correspondente das ferramentas e bibliotecas incluídas, especialmente o FFmpeg GPL.
-
-O auto-update é destinado a AppImage e NSIS, após configuração das chaves de assinatura. Pacotes DEB/RPM e MSI continuam dependendo de atualização manual. Consulte [a documentação do updater](docs/updater.md) antes de publicar uma versão.
+Para que o workflow proponha atualizações das ferramentas, habilite a criação de pull requests por GitHub Actions nas configurações do repositório. Antes de redistribuir, revise as licenças e a disponibilidade do código-fonte correspondente das ferramentas e bibliotecas incluídas, especialmente o FFmpeg GPL.
 
 ## Estrutura e plano
 
