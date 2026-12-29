@@ -12,22 +12,15 @@ const quality = el<HTMLSelectElement>("quality");
 const format = el<HTMLSelectElement>("format");
 const status = el("status");
 const rows = el("rows");
-const cat = el<HTMLImageElement>("cat");
-const motion = matchMedia("(prefers-reduced-motion: reduce)");
 let current: DownloadRow | undefined;
-function mascot() {
-  const file =
-    current?.stage === "transfer" && !motion.matches
-      ? "dancing-cat.webp"
-      : "dancing-cat-still.png";
-  if (!cat.src.endsWith(file)) cat.src = `/assets/${file}`;
-}
-motion.addEventListener("change", mascot);
 function stage(row: DownloadRow, state: Stage) {
+  const focusedAction = row.el.contains(document.activeElement);
   const label = row.setStage(state);
+  if (focusedAction && (document.activeElement === document.body || (document.activeElement as HTMLElement).hidden)) {
+    row.el.querySelector<HTMLButtonElement>(".pause:not([hidden]), .cancel:not([hidden]), .retry:not([hidden]), .open:not([hidden]), .remove:not([hidden])")?.focus();
+  }
   if (status.textContent !== label) status.textContent = label;
   form.dataset.stage = state;
-  mascot();
 }
 function count() {
   const total = rows.querySelectorAll("article").length;
@@ -129,7 +122,28 @@ form.onsubmit = async (event) => {
     status.textContent = "Abra o Katch desktop para baixar.";
     return;
   }
-  const row = new DownloadRow(url.value.trim(), format.value, control, count);
+  const originalUrl = url.value.trim();
+  const originalQuality = quality.value;
+  const originalFormat = format.value;
+  const originalMode = String(new FormData(form).get("mode"));
+  const row = new DownloadRow(originalUrl, originalFormat, control, count, () => {
+    if (current) {
+      status.textContent = "Aguarde o download atual para tentar novamente.";
+      return;
+    }
+    url.value = originalUrl;
+    const selected = form.querySelector<HTMLInputElement>(`input[name="mode"][value="${originalMode}"]`);
+    if (selected) selected.checked = true;
+    mode();
+    quality.value = originalQuality;
+    format.value = originalFormat;
+    quality.disabled = ["m4a", "mp3"].includes(originalFormat);
+    form.requestSubmit();
+  }, (path) => {
+    void invoke("open_download", { path }).catch((error) => {
+      status.textContent = String(error);
+    });
+  });
   current = row;
   rows.prepend(row.el);
   count();
@@ -139,7 +153,9 @@ form.onsubmit = async (event) => {
     el<HTMLButtonElement>("submit"),
     el<HTMLFieldSetElement>("options"),
   ];
+  const focusWasInForm = form.contains(document.activeElement);
   controls.forEach((c) => (c.disabled = true));
+  if (focusWasInForm) row.el.querySelector<HTMLButtonElement>(".cancel")?.focus();
   const events = new Channel<string>((line) => {
     if (current !== row) return;
     const prefix = line.split(" ", 1)[0];
@@ -180,6 +196,5 @@ form.onsubmit = async (event) => {
   } finally {
     current = undefined;
     controls.forEach((c) => (c.disabled = false));
-    mascot();
   }
 };

@@ -15,6 +15,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             downloads::download,
+            downloads::open_download,
             transfer::control
         ])
         .run(tauri::generate_context!())

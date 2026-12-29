@@ -1,6 +1,10 @@
 # Katch
 
-App desktop em Tauri 2, TypeScript e CSS. Cole um link do YouTube e clique na seta para baixar em MP4 na pasta Downloads. O padrão, **Maior disponível**, não impõe limite de resolução. O modo Áudio oferece M4A e MP3; Personalizado também permite vídeo MKV.
+App desktop em Tauri 2, TypeScript e CSS. Cole um link do YouTube, TikTok ou de uma publicação pública do Twitter/X e clique em Baixar para salvar em MP4 na pasta Downloads. O padrão, **Maior disponível**, não impõe limite de resolução. O modo Áudio oferece M4A e MP3; Personalizado também permite vídeo MKV.
+
+No Twitter/X, são aceitos links HTTPS de publicações em `twitter.com`, `x.com` e suas variantes `www` e `mobile`, no formato `/usuario/status/ID`, inclusive links de vídeo específico terminados em `/video/N`. Sem vídeo especificado, se a publicação contiver mais de um, o aplicativo solicita somente a primeira entrada retornada pelo yt-dlp. Apenas publicações públicas acessíveis sem autenticação são suportadas; alterações ou restrições da plataforma podem impedir o download.
+
+No TikTok, são aceitos links HTTPS individuais no formato `tiktok.com/@usuario/video/ID` e links curtos `vm.tiktok.com`, `vt.tiktok.com` e `tiktok.com/t/`. O aplicativo aceita apenas vídeos públicos disponíveis sem autenticação; perfis, lives e carrosséis não são suportados. A disponibilidade depende do TikTok e da versão do yt-dlp.
 
 A lista acompanha uma transferência por vez. Porcentagem, velocidade e ETA referem-se à faixa que o yt-dlp está baixando e só aparecem quando informados. Pausar mantém os arquivos parciais; Retomar tenta continuar do mesmo ponto, mas a origem pode exigir reinício. Cancelar ou fechar a janela encerra a operação e descarta os temporários dessa transferência. O histórico de conclusões e a qualidade padrão ficam no perfil local do aplicativo.
 
@@ -38,6 +42,6 @@ O plano detalhado, dividido em histórias e tasks, está em [`userstories/`](use
 - `index.html` e `src/ui/`: tela, estilos e chamada ao comando desktop.
 - `src-tauri/src/downloads.rs`: qualidade, execução do yt-dlp, destino e retorno para a interface.
 - `src-tauri/src/providers/youtube.rs`: reconhecimento e normalização de links de vídeo, Shorts e lives do YouTube.
-- Validação Linux: `npm run tauri build` gerou DEB, RPM, AppImage e tar.gz Pacman. Testes Rust cobrem URLs YouTube, seletores de qualidade e tradução de erros. Ainda falta validar instalação e download real com link próprio/autorizado.
-- Validação Windows e download de ponta a ponta (Windows/Linux): pendentes. Não considerar o MVP multiplataforma concluído até esses testes.
-- Próximas plataformas: adicionar TikTok, Twitter/X e Reddit em módulos próprios dentro de `providers/`, um por vez. Quando entrar o segundo, centralizar a seleção de provedor em `providers/mod.rs`, mantendo o comando e a tela comuns.
+- `src-tauri/src/providers/tiktok.rs` e `src-tauri/src/providers/twitter.rs`: validação de links das respectivas plataformas.
+- Base desktop: no Linux, `npm ci`, `npm run build`, `npm run tauri info` e `cargo test --manifest-path src-tauri/Cargo.toml` passaram em 29/12/2026 (6 testes); anteriormente, o app de desenvolvimento iniciou e `npm run tauri build` gerou DEB, RPM, AppImage e tar.gz Pacman. A validação no Windows foi informada pelo usuário.
+- Downloads de ponta a ponta no Windows e Linux foram confirmados pelo usuário com conteúdo autorizado. A instalação dos pacotes ainda precisa de validação específica.

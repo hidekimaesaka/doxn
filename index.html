@@ -7,7 +7,7 @@
   </head>
   <body>
     <header class="titlebar">
-      <strong>Katch</strong>
+      <strong>katch</strong>
       <div class="window-actions">
         <button data-window="minimize" aria-label="Minimizar">−</button
         ><button
@@ -20,19 +20,19 @@
     </header>
     <div class="shell">
       <nav aria-label="Navegação">
-        <button data-page="downloads" aria-current="page">
-          <svg><use href="#arrow" /></svg>Downloads</button
-        ><button data-page="history">
-          <svg><use href="#clock" /></svg>Histórico</button
-        ><button data-page="settings">
-          <svg><use href="#sliders" /></svg>Configurações
+        <button data-page="downloads" aria-current="page" aria-label="Downloads" title="Downloads">
+          <svg aria-hidden="true"><use href="#arrow" /></svg></button
+        ><button data-page="history" aria-label="Histórico" title="Histórico">
+          <svg aria-hidden="true"><use href="#clock" /></svg></button
+        ><button data-page="settings" aria-label="Configurações" title="Configurações">
+          <svg aria-hidden="true"><use href="#sliders" /></svg>
         </button>
       </nav>
       <main>
         <section id="downloads" class="page">
           <div class="deck">
             <form id="composer">
-              <h1>KATCH</h1>
+              <h1>katch</h1>
               <div class="entry">
                 <label for="url"
                   ><svg><use href="#link" /></svg></label
@@ -40,10 +40,11 @@
                   id="url"
                   type="url"
                   required
-                  aria-label="URL do vídeo do YouTube"
-                  placeholder="Cole a URL do YouTube"
+                  aria-label="URL de vídeo do YouTube, TikTok ou Twitter/X"
+                  placeholder="Cole a URL do vídeo"
                   spellcheck="false"
                 /><button id="submit" aria-label="Baixar" title="Baixar">
+                  <span>Baixar</span>
                   <svg><use href="#arrow" /></svg>
                 </button>
               </div>
@@ -93,8 +94,8 @@
             <aside class="mascot" aria-label="Mascote do Katch">
               <img
                 id="cat"
-                alt="Gata em pontilhismo"
-                src="/assets/dancing-cat-still.png"
+                alt="Kali, a gata mascote do Katch"
+                src="/assets/kali.png"
               />
             </aside>
           </div>
@@ -123,9 +124,10 @@
       </main>
     </div>
     <footer>
-      <span class="status-icon" aria-hidden="true">✓</span
-      ><span id="status" role="status">Pronto</span
-      ><span class="version">v0.1.0</span>
+      <span class="footer-destination">▱ &nbsp;Salvar em: Downloads</span>
+      <span class="footer-divider" aria-hidden="true">|</span>
+      <span id="status" role="status">Pronto</span
+      ><span class="version">v0.2.0</span>
     </footer>
     <template id="row"
       ><article class="row">
@@ -149,7 +151,9 @@
         <div class="actions">
           <button class="pause" hidden></button
           ><button class="cancel" hidden aria-label="Cancelar" title="Cancelar">
-            ×</button
+            ×</button><button class="retry" hidden aria-label="Tentar novamente" title="Tentar novamente">↻</button
+          ><button class="open" hidden aria-label="Abrir arquivo" title="Abrir arquivo">
+            <svg aria-hidden="true"><use href="#folder" /></svg></button
           ><button
             class="remove"
             hidden
@@ -178,6 +182,9 @@
         <path
           d="m9 15 6-6m-4 7-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 5-1m0 10a4 4 0 0 0 5-1l4-4a4 4 0 0 0-6-6l-2 2"
         />
+      </symbol>
+      <symbol id="folder" viewBox="0 0 24 24">
+        <path d="M3 6h7l2 2h9v11H3z" stroke-linejoin="round" />
       </symbol>
     </svg>
     <script type="module" src="/src/ui/main.ts"></script>

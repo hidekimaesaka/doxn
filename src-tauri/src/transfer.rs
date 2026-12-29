@@ -122,7 +122,14 @@ pub fn run(
         emit("ANALYZE".into());
         let mut child = command
             .spawn()
-            .map_err(|e| format!("Não consegui iniciar o yt-dlp.\n\n---DETAILS---\n{e}"))?;
+            .map_err(|e| {
+                let message = if e.kind() == std::io::ErrorKind::NotFound {
+                    "yt-dlp não encontrado. Instale o yt-dlp ou configure KATCH_YT_DLP e tente novamente."
+                } else {
+                    "Não consegui iniciar o yt-dlp. Confira a instalação e as permissões."
+                };
+                format!("{message}\n\n---DETAILS---\n{e}")
+            })?;
         let stdout = child.stdout.take().unwrap();
         let stderr = child.stderr.take().unwrap();
         let reader = thread::spawn(move || {
@@ -182,5 +189,29 @@ pub fn run(
         }
         emit("CANCELED".into());
         return Err("Download cancelado.".into());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{run, Session};
+    use std::process::Command;
+
+    #[test]
+    fn missing_downloader_is_actionable_and_releases_session() {
+        let folder = tempfile::tempdir().unwrap();
+        let session = Session::default();
+        for _ in 0..2 {
+            let error = run(
+                session.clone(),
+                Command::new(folder.path().join("missing-yt-dlp")),
+                folder.path(),
+                "https://example.invalid/",
+                None,
+                str::to_owned,
+            )
+            .unwrap_err();
+            assert!(error.contains("Instale o yt-dlp"), "{error}");
+        }
     }
 }

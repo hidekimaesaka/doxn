@@ -52,10 +52,28 @@ fn format_selector(quality: &str) -> Result<String, String> {
     ))
 }
 
+fn configure_provider(command: &mut Command, provider: crate::providers::Provider) {
+    match provider {
+        crate::providers::Provider::Twitter => {
+            command.args(["--playlist-items", "1"]);
+        }
+        crate::providers::Provider::TikTok => {
+            command.args(["--use-extractors", "tiktok,vm.tiktok"]);
+        }
+        crate::providers::Provider::YouTube => {}
+    }
+}
+
 fn friendly_error(stderr: &str) -> String {
     let lower = stderr.to_ascii_lowercase();
     if lower.contains("ffmpeg") && (lower.contains("not found") || lower.contains("missing")) {
         return "ffmpeg não encontrado. Instale o ffmpeg e tente novamente.".into();
+    }
+    if lower.contains("permission denied")
+        || lower.contains("no space left on device")
+        || lower.contains("read-only file system")
+    {
+        return "Não foi possível gravar o download. Confira as permissões e o espaço disponível na pasta Downloads.".into();
     }
     if lower.contains("unable to download webpage")
         || lower.contains("network is unreachable")
@@ -80,7 +98,7 @@ fn friendly_error(stderr: &str) -> String {
         return "O YouTube mudou a extração de formatos. Atualize o yt-dlp e instale um runtime JavaScript.".into();
     }
     if lower.contains("http error 403") || lower.contains("http error 429") {
-        return "O YouTube recusou uma requisição de mídia (HTTP 403/429); uma faixa de vídeo ou áudio pode ter ficado incompleta. Feche e tente novamente. Se persistir, confira os detalhes técnicos."
+        return "O serviço recusou uma requisição (HTTP 403/429). Tente novamente mais tarde e, se persistir, confira os detalhes técnicos."
             .into();
     }
     let summary = stderr
@@ -113,6 +131,31 @@ fn failure_message(stderr: &str) -> String {
 }
 
 #[tauri::command]
+pub fn open_download(app: tauri::AppHandle, path: String) -> Result<(), String> {
+    let folder = app
+        .path()
+        .download_dir()
+        .map_err(|_| "Pasta Downloads indisponível.")?
+        .canonicalize()
+        .map_err(|_| "Pasta Downloads indisponível.")?;
+    let file = PathBuf::from(path)
+        .canonicalize()
+        .map_err(|_| "Arquivo não encontrado.")?;
+    if !file.is_file() || !file.starts_with(&folder) {
+        return Err("Não foi possível abrir este arquivo.".into());
+    }
+    #[cfg(target_os = "windows")]
+    let mut command = Command::new("explorer.exe");
+    #[cfg(not(target_os = "windows"))]
+    let mut command = Command::new("xdg-open");
+    command
+        .arg(file)
+        .spawn()
+        .map_err(|_| "Não foi possível abrir o arquivo.".to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
 pub async fn download(
     app: tauri::AppHandle,
     url: String,
@@ -122,7 +165,7 @@ pub async fn download(
     events: Option<tauri::ipc::JavaScriptChannelId>,
 ) -> Result<(), String> {
     let events = events.map(|id| id.channel_on(webview));
-    let url = crate::providers::youtube::video_url(&url)?;
+    let (provider, url) = crate::providers::video_url(&url)?;
     let selector = format_selector(&quality)?;
     let folder = app
         .path()
@@ -153,6 +196,7 @@ pub async fn download(
             "--windows-filenames",
             "--no-overwrites",
         ]);
+        configure_provider(&mut command, provider);
         if matches!(format.as_str(), "m4a" | "mp3") {
             command.args(["-f", "ba/b", "-x", "--audio-format", &format]);
         } else {
@@ -173,7 +217,27 @@ pub async fn download(
 
 #[cfg(test)]
 mod tests {
-    use super::{failure_message, format_selector, friendly_error};
+    use super::{configure_provider, failure_message, format_selector, friendly_error};
+
+    #[test]
+    fn twitter_selects_only_first_playlist_entry() {
+        let mut command = std::process::Command::new("yt-dlp");
+        configure_provider(&mut command, crate::providers::Provider::Twitter);
+        assert_eq!(
+            command.get_args().collect::<Vec<_>>(),
+            ["--playlist-items", "1"]
+        );
+    }
+
+    #[test]
+    fn tiktok_limits_extractors_to_video_and_short_links() {
+        let mut command = std::process::Command::new("yt-dlp");
+        configure_provider(&mut command, crate::providers::Provider::TikTok);
+        assert_eq!(
+            command.get_args().collect::<Vec<_>>(),
+            ["--use-extractors", "tiktok,vm.tiktok"]
+        );
+    }
 
     #[test]
     fn highest_quality_has_no_resolution_ceiling() {
@@ -201,8 +265,10 @@ mod tests {
         assert!(friendly_error("ffmpeg was not found").contains("Instale o ffmpeg"));
         assert!(friendly_error("Unable to download webpage: timed out").contains("internet"));
         assert!(friendly_error("Private video").contains("Vídeo indisponível"));
+        assert!(friendly_error("ERROR: Permission denied").contains("permissões"));
+        assert!(friendly_error("ERROR: No space left on device").contains("espaço"));
         assert!(friendly_error("Signature extraction failed").contains("runtime JavaScript"));
-        assert!(friendly_error("HTTP Error 403: Forbidden").contains("faixa de vídeo ou áudio"));
+        assert!(friendly_error("HTTP Error 403: Forbidden").contains("serviço recusou"));
         assert!(friendly_error("some unrecognized internal response").contains("processo"));
     }
 

@@ -26,11 +26,14 @@ export class DownloadRow {
   }
   stage: Stage = "analysis";
   title: string;
+  private path?: string;
   constructor(
     url: string,
     private format: string,
     action: (a: Action) => Promise<void>,
     removed: () => void,
+    retry: () => void,
+    open: (path: string) => void,
   ) {
     this.title = url;
     this.get(".name").textContent = url;
@@ -39,6 +42,10 @@ export class DownloadRow {
     this.get(".pause").onclick = () =>
       action(this.stage === "paused" ? "resume" : "pause");
     this.get(".cancel").onclick = () => action("cancel");
+    this.get(".retry").onclick = retry;
+    this.get(".open").onclick = () => {
+      if (this.path) open(this.path);
+    };
     this.get(".remove").onclick = () => {
       this.el.classList.add("leaving");
       setTimeout(() => {
@@ -61,6 +68,8 @@ export class DownloadRow {
     this.get(".remove").hidden = !["done", "failed", "canceled"].includes(
       stage,
     );
+    this.get(".retry").hidden = stage !== "failed";
+    this.get(".open").hidden = stage !== "done" || !this.path;
     if (stage !== "transfer") this.get(".metrics").textContent = "";
     const bar = this.get<HTMLProgressElement>("progress");
     bar.hidden = !["transfer", "paused", "done"].includes(stage);
@@ -121,6 +130,7 @@ export class DownloadRow {
       this.get(".state").textContent = `Baixando · faixa ${data.track}`;
   }
   filename(path: string) {
+    this.path = path;
     this.title = path.split(/[\\/]/).pop() || this.title;
     this.get(".name").textContent = this.title;
   }
