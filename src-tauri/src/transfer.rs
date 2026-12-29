@@ -124,7 +124,7 @@ pub fn run(
             .spawn()
             .map_err(|e| {
                 let message = if e.kind() == std::io::ErrorKind::NotFound {
-                    "yt-dlp não encontrado. Instale o yt-dlp ou configure KATCH_YT_DLP e tente novamente."
+                    "Não foi possível localizar o componente de download. Reinstale o Katch ou confira a configuração personalizada."
                 } else {
                     "Não consegui iniciar o yt-dlp. Confira a instalação e as permissões."
                 };
@@ -211,7 +211,7 @@ mod tests {
                 str::to_owned,
             )
             .unwrap_err();
-            assert!(error.contains("Instale o yt-dlp"), "{error}");
+            assert!(error.contains("Reinstale o Katch"), "{error}");
         }
     }
 }

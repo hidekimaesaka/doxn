@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name={{name}}
+Exec={{exec}}{{exec_arg}}
+Icon=katch-kali
+StartupWMClass=katch
+Terminal=false
+Categories={{categories}}

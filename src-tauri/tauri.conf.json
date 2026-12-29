@@ -1,12 +1,12 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "katch",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "identifier": "app.katch.desktop",
   "build": {
-    "beforeDevCommand": "npm run dev",
+    "beforeDevCommand": "npm run prepare:sidecars && npm run dev",
     "devUrl": "http://127.0.0.1:1420",
-    "beforeBuildCommand": "npm run build",
+    "beforeBuildCommand": "npm run prepare:sidecars && npm run build",
     "frontendDist": "../dist"
   },
   "app": {
@@ -15,14 +15,66 @@
         "title": "katch",
         "width": 1280,
         "height": 720,
-      "minWidth": 820,
-      "minHeight": 540,
+        "minWidth": 820,
+        "minHeight": 540,
+        "visible": false,
         "decorations": false
+      },
+      {
+        "label": "splash",
+        "url": "splash.html",
+        "title": "Katch",
+        "width": 440,
+        "height": 260,
+        "resizable": false,
+        "center": true,
+        "decorations": false,
+        "closable": false
       }
     ],
     "security": {
       "csp": "default-src 'self'; img-src 'self' https://i.ytimg.com; style-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
     }
   },
-  "bundle": { "active": true, "icon": ["icons/icon.png", "icons/icon.ico"] }
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": ["https://github.com/hidekimaesaka/katch/releases/latest/download/latest.json"],
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "externalBin": [
+      "binaries/katch-yt-dlp",
+      "binaries/katch-ffmpeg",
+      "binaries/katch-ffprobe",
+      "binaries/katch-deno"
+    ],
+    "resources": {
+      "licenses/": "licenses/",
+      "../sidecars.json": "licenses/sidecars.json"
+    },
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "linux": {
+      "appimage": {
+        "files": {
+          "usr/share/icons/hicolor/512x512/apps/katch-kali.png": "icons/icon.png"
+        }
+      },
+      "deb": {
+        "desktopTemplate": "katch.desktop",
+        "files": {
+          "/usr/share/icons/hicolor/512x512/apps/katch-kali.png": "icons/icon.png"
+        }
+      },
+      "rpm": {
+        "desktopTemplate": "katch.desktop",
+        "files": {
+          "/usr/share/icons/hicolor/512x512/apps/katch-kali.png": "icons/icon.png"
+        }
+      }
+    }
+  }
 }

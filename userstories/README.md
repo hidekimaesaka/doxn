@@ -13,7 +13,7 @@ O motor compartilhado é yt-dlp com ffmpeg. Cada plataforma possui módulo próp
 | US-01 — concluída | Executar a base desktop | T01 |
 | US-02 — concluída | Usar uma interface simples e elegante | T02 |
 | US-03 — concluída | Baixar vídeos do YouTube | T03, T04 |
-| [US-04](us-04-distribuicao/) | Instalar e validar nos dois sistemas | T05 |
+| US-04 — encerrada | Instalar e validar nos dois sistemas | T05 |
 | US-05 — concluída | Baixar vídeos do TikTok | T06 |
 | US-06 — concluída | Baixar vídeos do Twitter/X | T07 |
 | US-07 — cancelada | Reddit removido do escopo a pedido do usuário | T08 |
@@ -39,6 +39,8 @@ US-01: em 29/12/2026, `npm ci`, `npm run build`, `npm run tauri info` e `cargo t
 US-02: em 29/12/2026, o build web passou após a atualização visual e o ajuste de foco. O usuário confirmou a interface no Windows e no Linux, incluindo os pontos solicitados de tamanho da janela, teclado e estados de download.
 
 US-03: em 29/12/2026, o build web, a verificação de formatação Rust e 7 testes Rust passaram no Linux. O usuário confirmou os testes de download autorizado no Windows e Linux, incluindo MP4, áudio, resolução, destino e recuperação após falha pela interface. Versões e resultados detalhados desses testes manuais não foram informados.
+
+US-04: encerrada a pedido do usuário após confirmação de validação no Windows. O usuário também confirmou o teste do pacote 0.2.0 no Kubuntu; detalhes da desinstalação não foram informados. O workflow da versão 0.2.0 foi concluído e publicou os artefatos para Windows e Linux.
 
 US-05: em 29/12/2026, build web, formatação e 14 testes Rust passaram no Linux, incluindo regressões de YouTube e Twitter/X. O usuário confirmou a validação solicitada de downloads autorizados do TikTok no Windows e Linux, com links normais e curtos e reprodução com áudio quando disponível. Resultados detalhados não foram informados.
 

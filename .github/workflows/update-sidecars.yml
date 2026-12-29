@@ -1,0 +1,31 @@
+name: Atualizar versões dos sidecars
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test scripts/sidecar-metadata.test.mjs
+      - name: Atualizar versões e checksums oficiais
+        run: node scripts/refresh-sidecars.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/update-sidecars
+          commit-message: "chore: update bundled sidecars"
+          title: "chore: atualizar ferramentas incluídas"
+          body: "Atualiza versões e checksums de yt-dlp, FFmpeg e Deno. Revise as licenças e valide os pacotes antes de publicar uma versão assinada."
+          add-paths: sidecars.json

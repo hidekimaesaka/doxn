@@ -27,11 +27,40 @@ fn configured_tool_path(tool: &str) -> Option<PathBuf> {
     std::env::var_os(new_name)
         .or_else(|| std::env::var_os(old_name))
         .map(PathBuf::from)
-        .or_else(|| local_tool_path(tool))
+}
+
+fn bundled_in(directory: &std::path::Path, tool: &str) -> Option<PathBuf> {
+    let path = directory.join(format!("katch-{tool}{}", std::env::consts::EXE_SUFFIX));
+    path.is_file().then_some(path)
+}
+
+fn bundled_tool(tool: &str) -> Option<PathBuf> {
+    let installed = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().and_then(|dir| bundled_in(dir, tool)));
+    if installed.is_some() {
+        return installed;
+    }
+    #[cfg(debug_assertions)]
+    {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("binaries")
+            .join(format!(
+                "katch-{tool}-{}{}",
+                env!("KATCH_TARGET"),
+                std::env::consts::EXE_SUFFIX
+            ));
+        if path.is_file() {
+            return Some(path);
+        }
+    }
+    None
 }
 
 fn executable(tool: &str) -> std::ffi::OsString {
     configured_tool_path(tool)
+        .or_else(|| bundled_tool(tool))
+        .or_else(|| local_tool_path(tool))
         .map(Into::into)
         .unwrap_or_else(|| tool.into())
 }
@@ -67,7 +96,7 @@ fn configure_provider(command: &mut Command, provider: crate::providers::Provide
 fn friendly_error(stderr: &str) -> String {
     let lower = stderr.to_ascii_lowercase();
     if lower.contains("ffmpeg") && (lower.contains("not found") || lower.contains("missing")) {
-        return "ffmpeg não encontrado. Instale o ffmpeg e tente novamente.".into();
+        return "O FFmpeg não está disponível. Reinstale o Katch e tente novamente.".into();
     }
     if lower.contains("permission denied")
         || lower.contains("no space left on device")
@@ -95,7 +124,8 @@ fn friendly_error(stderr: &str) -> String {
         || lower.contains("nsig extraction failed")
         || lower.contains("javascript runtime")
     {
-        return "O YouTube mudou a extração de formatos. Atualize o yt-dlp e instale um runtime JavaScript.".into();
+        return "O YouTube mudou a extração de formatos. Atualize o Katch e tente novamente."
+            .into();
     }
     if lower.contains("http error 403") || lower.contains("http error 429") {
         return "O serviço recusou uma requisição (HTTP 403/429). Tente novamente mais tarde e, se persistir, confira os detalhes técnicos."
@@ -183,10 +213,16 @@ pub async fn download(
             use std::os::windows::process::CommandExt;
             command.creation_flags(0x08000000);
         }
-        if let Some(deno) = configured_tool_path("deno") {
+        if let Some(deno) = configured_tool_path("deno")
+            .or_else(|| bundled_tool("deno"))
+            .or_else(|| local_tool_path("deno"))
+        {
             command
                 .arg("--js-runtimes")
                 .arg(format!("deno:{}", deno.display()));
+        }
+        if let Some(ffmpeg) = bundled_tool("ffmpeg") {
+            command.arg("--ffmpeg-location").arg(ffmpeg);
         }
         command.args([
             "--ignore-config",
@@ -217,7 +253,18 @@ pub async fn download(
 
 #[cfg(test)]
 mod tests {
-    use super::{configure_provider, failure_message, format_selector, friendly_error};
+    use super::{bundled_in, configure_provider, failure_message, format_selector, friendly_error};
+
+    #[test]
+    fn bundled_tools_use_unique_app_specific_names() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(bundled_in(dir.path(), "yt-dlp").is_none());
+        let path = dir
+            .path()
+            .join(format!("katch-yt-dlp{}", std::env::consts::EXE_SUFFIX));
+        std::fs::write(&path, b"test").unwrap();
+        assert_eq!(bundled_in(dir.path(), "yt-dlp"), Some(path));
+    }
 
     #[test]
     fn twitter_selects_only_first_playlist_entry() {
@@ -262,12 +309,12 @@ mod tests {
 
     #[test]
     fn download_failures_are_actionable_without_leaking_raw_logs() {
-        assert!(friendly_error("ffmpeg was not found").contains("Instale o ffmpeg"));
+        assert!(friendly_error("ffmpeg was not found").contains("Reinstale o Katch"));
         assert!(friendly_error("Unable to download webpage: timed out").contains("internet"));
         assert!(friendly_error("Private video").contains("Vídeo indisponível"));
         assert!(friendly_error("ERROR: Permission denied").contains("permissões"));
         assert!(friendly_error("ERROR: No space left on device").contains("espaço"));
-        assert!(friendly_error("Signature extraction failed").contains("runtime JavaScript"));
+        assert!(friendly_error("Signature extraction failed").contains("Atualize o Katch"));
         assert!(friendly_error("HTTP Error 403: Forbidden").contains("serviço recusou"));
         assert!(friendly_error("some unrecognized internal response").contains("processo"));
     }
