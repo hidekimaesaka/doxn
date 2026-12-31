@@ -39,6 +39,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential curl wget file libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf libwebkit2gtk-4.1-dev unzip xz-utils
       - run: npm ci
+      - run: node scripts/validate-release-notes.mjs
       - run: node --test scripts/create-update-manifest.test.mjs scripts/sidecar-metadata.test.mjs
       - run: npm run prepare:sidecars
       - run: cargo test --manifest-path src-tauri/Cargo.toml
@@ -75,12 +76,5 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           name: Katch ${{ github.ref_name }}
-          body: |
-            ## Novidades
-
-            - O Katch agora inclui yt-dlp, FFmpeg, FFprobe e Deno; não é necessário instalar essas ferramentas separadamente.
-            - **Atualização automática do Katch disponível para AppImage (Linux) e instalador NSIS (Windows).** As atualizações são verificadas por assinatura antes da instalação.
-            - DEB/RPM e MSI continuam exigindo atualização manual.
-
-            O acesso aos sites depende da disponibilidade e das restrições de cada plataforma.
+          body_path: release-notes/${{ github.ref_name }}.md
           files: release-upload/*

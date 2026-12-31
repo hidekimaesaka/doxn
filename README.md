@@ -2,7 +2,7 @@
 
 ![Tela inicial do Katch, com campo de URL, opções de formato e a Kali](docs/katch-tela-inicial.png)
 
-App desktop em Tauri 2, TypeScript e CSS. Cole um link do YouTube, TikTok ou de uma publicação pública do Twitter/X e clique em Baixar para salvar em MP4 na pasta Downloads. O padrão, **Maior disponível**, não impõe limite de resolução. O modo Áudio oferece M4A e MP3; Personalizado também permite vídeo MKV.
+App desktop em Tauri 2, TypeScript e CSS. Pré-visualize links do YouTube, TikTok ou de publicações públicas do Twitter/X e adicione um ou vários à fila para salvar em MP4 na pasta escolhida. O padrão de qualidade, **Maior disponível**, não impõe limite de resolução. O modo Áudio oferece M4A e MP3; Personalizado também permite vídeo MKV.
 
 > [!IMPORTANT]
 > **O Katch é mantido ativamente e tem atualização automática!**
@@ -28,7 +28,7 @@ No Twitter/X, são aceitos links HTTPS de publicações em `twitter.com`, `x.com
 
 No TikTok, são aceitos links HTTPS individuais no formato `tiktok.com/@usuario/video/ID` e links curtos `vm.tiktok.com`, `vt.tiktok.com` e `tiktok.com/t/`. O aplicativo aceita apenas vídeos públicos disponíveis sem autenticação; perfis, lives e carrosséis não são suportados. A disponibilidade depende do TikTok e da versão do yt-dlp.
 
-A lista acompanha uma transferência por vez. Porcentagem, velocidade e ETA referem-se à faixa que o yt-dlp está baixando e só aparecem quando informados. Pausar mantém os arquivos parciais; Retomar tenta continuar do mesmo ponto, mas a origem pode exigir reinício. Cancelar ou fechar a janela encerra a operação e descarta os temporários dessa transferência. O histórico de conclusões e a qualidade padrão ficam no perfil local do aplicativo.
+A fila executa uma transferência por vez. Porcentagem, velocidade e ETA referem-se à faixa que o yt-dlp está baixando e só aparecem quando informados. Pausar mantém os arquivos parciais; Retomar tenta continuar do mesmo ponto, mas a origem pode exigir reinício. Cancelar ou fechar a janela encerra a operação e descarta os temporários dessa transferência. O histórico de conclusões, os filtros do histórico e a qualidade padrão ficam no perfil local do aplicativo; o destino configurado fica nas configurações locais do Katch.
 
 ## Executar
 

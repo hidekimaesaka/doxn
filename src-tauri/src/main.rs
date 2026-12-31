@@ -2,6 +2,7 @@
 
 mod downloads;
 mod providers;
+mod settings;
 mod startup;
 mod transfer;
 mod updater;
@@ -22,6 +23,7 @@ fn main() {
                 .build(),
         )
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             startup::watch_ready(app.handle().clone());
@@ -34,7 +36,11 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             downloads::download,
+            downloads::preview,
             downloads::open_download,
+            settings::get_download_dir,
+            settings::choose_download_dir,
+            settings::set_download_dir,
             transfer::control,
             startup::startup_begin
         ])
