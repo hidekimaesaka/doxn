@@ -11,14 +11,14 @@
     }
   },
   "ffmpeg": {
-    "version": "autobuild-2026-12-29-12-42",
+    "version": "autobuild-2026-12-31-12-43",
     "linux": {
-      "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-29-12-42/ffmpeg-n8.1.4-54-gc9f829d653-linux64-gpl-8.1.tar.xz",
-      "sha256": "5a1efce477419c7c88a598ddc28195c0499e16410c92ca777bb80ef6db2df769"
+      "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-31-12-43/ffmpeg-n8.1.4-54-gc9f829d653-linux64-gpl-8.1.tar.xz",
+      "sha256": "6c59f665cfd0ecb0c02bb6946464ce1f8b197899480c6de2a39073e5346a1832"
     },
     "windows": {
-      "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-29-12-42/ffmpeg-n8.1.4-54-gc9f829d653-win64-gpl-8.1.zip",
-      "sha256": "cd04d08dba2fc0a76337deb05c1f017c7655e033ab1e7463c7b4c67e00885bd4"
+      "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-31-12-43/ffmpeg-n8.1.4-54-gc9f829d653-win64-gpl-8.1.zip",
+      "sha256": "57b3db55624050c9979c266d78de30f70be28c71df26b1fe5b0155c0d1618b0f"
     }
   },
   "deno": {
