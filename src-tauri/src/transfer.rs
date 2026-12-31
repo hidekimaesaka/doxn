@@ -112,7 +112,7 @@ pub fn run(
         command.process_group(0);
     }
     command.args(["--no-simulate","--no-quiet","--progress","--newline","--output-na-placeholder","null","--progress-delta","0.3",
-        "--print",r#"before_dl:META {"title":%(title)j,"thumb":%(thumbnail)j,"height":%(height)j}"#,
+        "--print",r#"before_dl:META {"title":%(title)j,"thumb":%(thumbnail)j,"height":%(height)j,"duration":%(duration)j}"#,
         "--progress-template",r#"download:DATA {"bytes":%(progress.downloaded_bytes)j,"total":%(progress.total_bytes)j,"estimate":%(progress.total_bytes_estimate)j,"speed":%(progress.speed)j,"eta":%(progress.eta)j,"track":%(info.format_id)j}"#,
         "--print","post_process:PROCESS","--print","after_move:FILE %(filepath)j",
         "-P"]).arg(folder).arg("-P").arg(format!("temp:{}",temp.path().display())).arg("--").arg(url)

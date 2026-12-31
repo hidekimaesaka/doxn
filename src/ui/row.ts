@@ -1,4 +1,5 @@
 export type Stage =
+  | "queued"
   | "analysis"
   | "transfer"
   | "paused"
@@ -8,6 +9,7 @@ export type Stage =
   | "canceled";
 export type Action = "pause" | "resume" | "cancel";
 const labels: Record<Stage, string> = {
+  queued: "Na fila",
   analysis: "Analisando URL",
   transfer: "Baixando",
   paused: "Pausado",
@@ -27,6 +29,9 @@ export class DownloadRow {
   stage: Stage = "analysis";
   title: string;
   private path?: string;
+  get filePath() {
+    return this.path;
+  }
   constructor(
     url: string,
     private format: string,
@@ -65,7 +70,7 @@ export class DownloadRow {
     this.get(".cancel").hidden = !["analysis", "transfer", "paused"].includes(
       stage,
     );
-    this.get(".remove").hidden = !["done", "failed", "canceled"].includes(
+    this.get(".remove").hidden = !["queued", "done", "failed", "canceled"].includes(
       stage,
     );
     this.get(".retry").hidden = stage !== "failed";
@@ -77,20 +82,42 @@ export class DownloadRow {
     this.el.classList.toggle("done", stage === "done");
     return labels[stage];
   }
-  metadata(data: { title?: string; thumb?: string; height?: number }) {
+  metadata(data: {
+    title?: string;
+    thumb?: string;
+    height?: number;
+    duration?: number;
+  }) {
     this.get(".meta").classList.add("appeared");
     if (data.title) this.title = data.title;
     this.get(".name").textContent = this.title;
     this.get(".meta").textContent = [
       this.format.toUpperCase(),
       Number(data.height) > 0 ? `${data.height}p` : "",
+      typeof data.duration === "number" && Number.isFinite(data.duration)
+        ? `${Math.floor(data.duration / 60)}:${String(Math.floor(data.duration % 60)).padStart(2, "0")}`
+        : "",
     ]
       .filter(Boolean)
       .join(" · ");
     const thumb = this.get<HTMLImageElement>(".thumb img");
     if (
       typeof data.thumb === "string" &&
-      data.thumb.startsWith("https://i.ytimg.com/")
+      (() => {
+        try {
+          const image = new URL(data.thumb);
+          const host = image.hostname.toLowerCase();
+          return (
+            image.protocol === "https:" &&
+            (host === "i.ytimg.com" ||
+              host === "pbs.twimg.com" ||
+              host === "tiktokcdn.com" ||
+              host.endsWith(".tiktokcdn.com"))
+          );
+        } catch {
+          return false;
+        }
+      })()
     ) {
       thumb.onload = () => {
         thumb.hidden = false;
@@ -141,5 +168,10 @@ export class DownloadRow {
       this.get("details").hidden = false;
       this.get("pre").textContent = details;
     }
+  }
+  clearError() {
+    this.get(".meta").textContent = this.format.toUpperCase();
+    this.get("details").hidden = true;
+    this.get("pre").textContent = "";
   }
 }

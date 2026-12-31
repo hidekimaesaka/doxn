@@ -1,3 +1,4 @@
+use serde::Serialize;
 use std::{path::PathBuf, process::Command};
 use tauri::Manager;
 
@@ -95,6 +96,12 @@ fn configure_provider(command: &mut Command, provider: crate::providers::Provide
 
 fn friendly_error(stderr: &str) -> String {
     let lower = stderr.to_ascii_lowercase();
+    if lower.contains("sign in to confirm you’re not a bot")
+        || lower.contains("sign in to confirm you're not a bot")
+        || lower.contains("sign in to confirm you are not a bot")
+    {
+        return "O YouTube está exigindo uma verificação de acesso e recusou o download sem autenticação. O Katch não usa sua conta do navegador. Tente novamente mais tarde; se o problema persistir, confira se há uma atualização do Katch.".into();
+    }
     if lower.contains("ffmpeg") && (lower.contains("not found") || lower.contains("missing")) {
         return "O FFmpeg não está disponível. Reinstale o Katch e tente novamente.".into();
     }
@@ -102,7 +109,7 @@ fn friendly_error(stderr: &str) -> String {
         || lower.contains("no space left on device")
         || lower.contains("read-only file system")
     {
-        return "Não foi possível gravar o download. Confira as permissões e o espaço disponível na pasta Downloads.".into();
+        return "Não foi possível gravar o download. Confira as permissões e o espaço disponível na pasta escolhida.".into();
     }
     if lower.contains("unable to download webpage")
         || lower.contains("network is unreachable")
@@ -162,27 +169,109 @@ fn failure_message(stderr: &str) -> String {
 
 #[tauri::command]
 pub fn open_download(app: tauri::AppHandle, path: String) -> Result<(), String> {
-    let folder = app
-        .path()
-        .download_dir()
-        .map_err(|_| "Pasta Downloads indisponível.")?
+    let requested = PathBuf::from(path);
+    let requested = if requested.is_absolute() {
+        requested
+    } else {
+        crate::settings::legacy_download_path(&app, &requested)?
+    };
+    let file = requested
         .canonicalize()
-        .map_err(|_| "Pasta Downloads indisponível.")?;
-    let file = PathBuf::from(path)
-        .canonicalize()
-        .map_err(|_| "Arquivo não encontrado.")?;
-    if !file.is_file() || !file.starts_with(&folder) {
-        return Err("Não foi possível abrir este arquivo.".into());
+        .map_err(|_| "Arquivo não encontrado na pasta original.".to_string())?;
+    if !file.is_file() || !crate::settings::is_approved_path(&app, &file)? {
+        return Err("Não foi possível abrir a pasta deste arquivo.".into());
     }
-    #[cfg(target_os = "windows")]
-    let mut command = Command::new("explorer.exe");
-    #[cfg(not(target_os = "windows"))]
-    let mut command = Command::new("xdg-open");
+    let folder = file
+        .parent()
+        .ok_or("A pasta deste arquivo não está disponível.")?;
+    crate::settings::open_folder(folder)
+}
+
+#[derive(Serialize)]
+pub struct Preview {
+    pub title: Option<String>,
+    pub thumbnail: Option<String>,
+    pub duration: Option<f64>,
+}
+
+fn downloader_command() -> Command {
+    let mut command = Command::new(executable("yt-dlp"));
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    if let Some(deno) = configured_tool_path("deno")
+        .or_else(|| bundled_tool("deno"))
+        .or_else(|| local_tool_path("deno"))
+    {
+        command
+            .arg("--js-runtimes")
+            .arg(format!("deno:{}", deno.display()));
+    }
     command
-        .arg(file)
-        .spawn()
-        .map_err(|_| "Não foi possível abrir o arquivo.".to_string())?;
-    Ok(())
+}
+
+#[tauri::command]
+pub async fn preview(url: String) -> Result<Preview, String> {
+    let (provider, url) = crate::providers::video_url(&url)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut command = downloader_command();
+        command.args([
+            "--ignore-config",
+            "--no-playlist",
+            "--skip-download",
+            "--dump-single-json",
+            "--no-warnings",
+            "--remote-components",
+            "ejs:github",
+            "--socket-timeout",
+            "10",
+            "--retries",
+            "0",
+            "--extractor-retries",
+            "0",
+        ]);
+        configure_provider(&mut command, provider);
+        let output = command
+            .arg("--")
+            .arg(url)
+            .output()
+            .map_err(|_| "Não foi possível consultar a prévia deste link.".to_string())?;
+        if !output.status.success() {
+            return Err("A prévia não está disponível para este link.".into());
+        }
+        let mut data: serde_json::Value = serde_json::from_slice(&output.stdout)
+            .map_err(|_| "A prévia não está disponível para este link.".to_string())?;
+        if data.get("entries").is_some() {
+            data = data
+                .get("entries")
+                .and_then(serde_json::Value::as_array)
+                .and_then(|entries| entries.first())
+                .cloned()
+                .ok_or("A prévia não está disponível para este link.")?;
+        }
+        let title = data
+            .get("title")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_owned);
+        let thumbnail = data
+            .get("thumbnail")
+            .and_then(serde_json::Value::as_str)
+            .filter(|value| value.starts_with("https://"))
+            .map(str::to_owned);
+        let duration = data.get("duration").and_then(serde_json::Value::as_f64);
+        if title.is_none() && thumbnail.is_none() && duration.is_none() {
+            return Err("A prévia não está disponível para este link.".into());
+        }
+        Ok(Preview {
+            title,
+            thumbnail,
+            duration,
+        })
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
@@ -197,30 +286,14 @@ pub async fn download(
     let events = events.map(|id| id.channel_on(webview));
     let (provider, url) = crate::providers::video_url(&url)?;
     let selector = format_selector(&quality)?;
-    let folder = app
-        .path()
-        .download_dir()
-        .map_err(|_| "Pasta Downloads indisponível.")?;
+    let folder = crate::settings::resolve_download_dir(&app)?;
     let format = format.unwrap_or_else(|| "mp4".into());
     if !matches!(format.as_str(), "mp4" | "mkv" | "m4a" | "mp3") {
         return Err("Formato inválido.".into());
     }
     let session = app.state::<crate::transfer::Session>().inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let mut command = Command::new(executable("yt-dlp"));
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            command.creation_flags(0x08000000);
-        }
-        if let Some(deno) = configured_tool_path("deno")
-            .or_else(|| bundled_tool("deno"))
-            .or_else(|| local_tool_path("deno"))
-        {
-            command
-                .arg("--js-runtimes")
-                .arg(format!("deno:{}", deno.display()));
-        }
+        let mut command = downloader_command();
         if let Some(ffmpeg) = bundled_tool("ffmpeg") {
             command.arg("--ffmpeg-location").arg(ffmpeg);
         }
@@ -316,6 +389,14 @@ mod tests {
         assert!(friendly_error("ERROR: No space left on device").contains("espaço"));
         assert!(friendly_error("Signature extraction failed").contains("Atualize o Katch"));
         assert!(friendly_error("HTTP Error 403: Forbidden").contains("serviço recusou"));
+        for message in [
+            "Sign in to confirm you’re not a bot",
+            "Sign in to confirm you're not a bot",
+            "Sign in to confirm you are not a bot",
+        ] {
+            assert!(friendly_error(message).contains("verificação de acesso"));
+            assert!(!friendly_error(message).contains("--cookies"));
+        }
         assert!(friendly_error("some unrecognized internal response").contains("processo"));
     }
 
